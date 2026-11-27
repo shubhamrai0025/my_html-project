@@ -1,0 +1,3988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusSpace | Room Availability System</title>
+
+<style>
+:root {
+  --navy: #14233d;
+  --navy-light: #1b3552;
+  --green: #0f9b83;
+  --green-dark: #087361;
+  --paper: #f4f6fb;
+  --white: #fff;
+  --muted: #8290a4;
+  --line: #e5e9f2;
+  --red: #c65f69;
+  --amber: #c99d50;
+  --shadow: 0 16px 42px rgba(21,35,61,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 14px;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #75d9c1;
+  outline-offset: 2px;
+}
+
+/* LOGIN AND REGISTER */
+
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 25px;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(30,184,151,.13), transparent 30%),
+    radial-gradient(circle at 90% 90%, rgba(199,164,100,.13), transparent 28%),
+    #f2f5fa;
+}
+
+.auth-screen.hidden {
+  display: none;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(930px, 100%);
+  min-height: 550px;
+  overflow: hidden;
+  border: 1px solid #e4eaf2;
+  border-radius: 25px;
+  background: white;
+  box-shadow: 0 30px 90px rgba(20,35,61,.16);
+}
+
+.auth-brand-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 37px;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(63,205,170,.3), transparent 26%),
+    linear-gradient(145deg, #14233d, #17485a 70%, #087c70);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #13b89a, #087c75);
+  font-size: 23px;
+}
+
+.brand-accent {
+  color: #7ee4c9;
+}
+
+.auth-brand-copy {
+  margin: auto 0;
+}
+
+.eyebrow {
+  color: #0d987f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.auth-brand-copy .eyebrow {
+  color: #a8ddcf;
+}
+
+.auth-brand-copy h1 {
+  margin: 14px 0;
+  font-size: clamp(31px, 4vw, 47px);
+  line-height: 1.06;
+}
+
+.auth-brand-copy h1 span {
+  color: #7ce1c8;
+}
+
+.auth-brand-copy p {
+  color: #d0e3e7;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.auth-features {
+  display: grid;
+  gap: 12px;
+  margin-top: 25px;
+  font-size: 11px;
+  color: #e3f4f0;
+}
+
+.auth-card-wrap {
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 350px;
+}
+
+.auth-card h2 {
+  margin: 10px 0 7px;
+  font-size: 29px;
+}
+
+.auth-subtitle {
+  margin-bottom: 25px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.auth-form {
+  display: grid;
+  gap: 15px;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 7px;
+  color: #465872;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.auth-form input {
+  height: 44px;
+  width: 100%;
+  padding: 0 13px;
+  border: 1px solid #e0e7f0;
+  border-radius: 9px;
+  background: #f9fbfd;
+  font-size: 12px;
+}
+
+.auth-form input:focus {
+  border-color: var(--green);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15,155,131,.1);
+}
+
+.button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  font-size: 10px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(8,126,114,.15);
+}
+
+.button-primary {
+  color: white;
+  background: linear-gradient(135deg, #11a98c, #087e72);
+}
+
+.auth-submit {
+  width: 100%;
+  height: 45px;
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.auth-error {
+  min-height: 15px;
+  color: #bd5962;
+  font-size: 10px;
+}
+
+.auth-switch {
+  margin-top: 18px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+.auth-switch button {
+  border: 0;
+  background: none;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.auth-footnote {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+  color: #9aa5b4;
+  text-align: center;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+/* MAIN WEBSITE */
+
+.app-layout {
+  display: none;
+  min-height: 100vh;
+}
+
+.app-layout.authenticated {
+  display: block;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 246px;
+  padding: 25px 17px;
+  color: white;
+  background: linear-gradient(180deg, #14223b, #1a2e4b);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 9px 42px;
+  color: white;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.brand .brand-symbol {
+  width: 35px;
+  height: 35px;
+  font-size: 20px;
+}
+
+.sidebar-caption {
+  padding: 0 11px 13px;
+  color: #8fa1bb;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.main-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #bdc9da;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nav-link:hover {
+  background: rgba(255,255,255,.08);
+  color: white;
+}
+
+.nav-link.active {
+  background: rgba(20,184,153,.18);
+  color: #7ce1c8;
+  box-shadow: inset 3px 0 #20c5a2;
+}
+
+.nav-icon {
+  width: 19px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.nav-badge {
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: rgba(226,177,91,.18);
+  color: #f4ca83;
+  font-size: 9px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-tip {
+  margin-bottom: 17px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #213d56, #1d344d);
+}
+
+.sidebar-tip h3 {
+  color: white;
+  font-size: 13px;
+}
+
+.sidebar-tip p {
+  color: #b7c6d8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tip-link {
+  border: 0;
+  background: none;
+  color: #85e2cc;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.avatar, .top-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #d8f6ed;
+  color: #087361;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.profile-row strong {
+  display: block;
+  color: white;
+  font-size: 10px;
+}
+
+.profile-row small {
+  display: block;
+  margin-top: 3px;
+  color: #9fb0c6;
+  font-size: 9px;
+}
+
+.logout-button {
+  margin-left: auto;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 7px;
+  background: rgba(255,255,255,.07);
+  color: #c2d2e1;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.main-content {
+  min-height: 100vh;
+  max-width: 1600px;
+  margin-left: 246px;
+  padding: 0 38px 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  margin-bottom: 29px;
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.breadcrumb {
+  color: #99a6aa;
+  font-size: 11px;
+}
+
+.breadcrumb strong {
+  color: var(--navy);
+}
+
+.date-label, .top-user-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.top-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: white;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.welcome-row, .page-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 23px;
+}
+
+.welcome-row h1, .page-heading-row h1 {
+  margin: 7px 0;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.welcome-row h1 span {
+  color: var(--green);
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* DASHBOARD HERO */
+
+.hero-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 260px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  padding: 27px 30px;
+  border: 1px solid #24465a;
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 82% 36%, rgba(45,191,157,.34), transparent 28%),
+    linear-gradient(112deg, #14233d, #17445a 62%, #087c70);
+  box-shadow: var(--shadow);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 440px;
+}
+
+.hero-chip {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 30px;
+  background: white;
+  color: var(--green-dark);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.hero-copy h2 {
+  margin: 13px 0 8px;
+  color: white;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.hero-copy h2 span {
+  color: #78e0c6;
+}
+
+.hero-copy p {
+  color: #d3e4e7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.button-dark {
+  color: #14233d;
+  background: white;
+}
+
+.button-ghost {
+  border: 1px solid rgba(255,255,255,.28);
+  color: white;
+  background: rgba(255,255,255,.1);
+}
+
+.campus-illustration {
+  position: absolute;
+  right: 8%;
+  bottom: -5px;
+  width: 42%;
+  max-width: 410px;
+}
+
+.floating-note {
+  position: absolute;
+  right: 25px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: white;
+  box-shadow: var(--shadow);
+  font-size: 9px;
+}
+
+.note-top {
+  top: 22px;
+}
+
+.note-bottom {
+  bottom: 18px;
+  right: 7%;
+}
+
+/* CARDS AND PANELS */
+
+.section-heading, .panel-heading, .catalogue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading {
+  margin-bottom: 12px;
+}
+
+.section-heading h2, .panel-heading h2, .catalogue-heading h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.section-heading p, .panel-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat-card, .panel, .search-panel {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 8px 26px rgba(21,35,61,.035);
+}
+
+.stat-card {
+  padding: 15px 16px;
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #788a8d;
+  font-size: 9px;
+}
+
+.stat-card strong {
+  display: block;
+  margin: 9px 0 3px;
+  font-size: 24px;
+}
+
+.stat-card small {
+  color: #a0adae;
+  font-size: 8px;
+}
+
+.stat-icon {
+  padding: 7px;
+  border-radius: 8px;
+}
+
+.purple { background: #efedff; color: #7766d6; }
+.green { background: #e4f7ee; color: var(--green); }
+.amber { background: #fff5e2; color: var(--amber); }
+.blue { background: #eaf3ff; color: #578ed0; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+}
+
+.panel {
+  padding: 18px;
+}
+
+.panel-heading {
+  margin-bottom: 15px;
+}
+
+.popular-list {
+  display: grid;
+  gap: 8px;
+}
+
+.popular-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid #edf2ef;
+  border-radius: 9px;
+}
+
+.room-symbol {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 9px;
+  background: #e9f7f1;
+  color: var(--green);
+  font-size: 17px;
+}
+
+.popular-copy {
+  flex: 1;
+}
+
+.popular-copy strong {
+  display: block;
+  font-size: 10px;
+}
+
+.popular-copy small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.step-row {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid #eff3f1;
+}
+
+.step-row b {
+  color: #8bcdb6;
+}
+
+.step-row strong {
+  font-size: 10px;
+}
+
+.step-row p {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+/* ROOM CATALOGUE */
+
+.search-panel {
+  margin-bottom: 22px;
+  padding: 17px;
+}
+
+.search-title {
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.search-grid label,
+.booking-dialog label,
+.add-room-form label,
+.timetable-toolbar label {
+  display: grid;
+  gap: 6px;
+  color: #647a7e;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.search-grid input,
+.search-grid select,
+.booking-dialog input,
+.add-room-form input,
+.add-room-form select,
+.timetable-toolbar input,
+.timetable-toolbar select {
+  width: 100%;
+  height: 36px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid #e3ece8;
+  border-radius: 7px;
+  background: white;
+  font-size: 10px;
+}
+
+.search-submit {
+  grid-column: 1 / 2;
+}
+
+.clear-filter {
+  border: 0;
+  background: none;
+  color: var(--green-dark);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.catalogue-heading {
+  margin-bottom: 12px;
+}
+
+.catalogue-heading span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 13px;
+}
+
+.room-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 7px 22px rgba(21,35,61,.035);
+  transition: .2s;
+}
+
+.room-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(21,35,61,.11);
+}
+
+.room-card-top {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 91px;
+  background: linear-gradient(135deg, #e5f6ef, #f1faf6);
+  color: var(--green);
+  font-size: 32px;
+}
+
+.room-card-top.lab {
+  background: linear-gradient(135deg, #e9f1ff, #f4f7ff);
+  color: #6388ce;
+}
+
+.room-card-top.hall {
+  background: linear-gradient(135deg, #fff1dd, #fff8ec);
+  color: #c9913d;
+}
+
+.room-card-body {
+  padding: 13px;
+}
+
+.room-card h3 {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+.room-location, .room-facts {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.room-facts {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eff3f1;
+}
+
+.room-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding-top: 10px;
+}
+
+.room-card-footer small {
+  color: #9aa9a8;
+  font-size: 8px;
+}
+
+.mini-button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #e2f7f0;
+  color: var(--green-dark);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 34px 15px;
+  border: 1px dashed #cfdfd8;
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+/* TIMETABLE */
+
+.timetable-panel {
+  padding: 20px;
+}
+
+.timetable-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+.timetable-toolbar label {
+  min-width: 170px;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+.legend-free { background: #bcebd8; }
+.legend-busy { background: #f2c8c3; }
+
+.timetable-summary {
+  margin: 22px 0 12px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 9px;
+}
+
+.time-slot {
+  min-height: 67px;
+  padding: 11px;
+  border: 1px solid #d6eee3;
+  border-radius: 9px;
+  background: #f0faf5;
+  text-align: left;
+  color: var(--navy);
+}
+
+.time-slot:disabled {
+  border-color: #f1deda;
+  background: #fff5f3;
+  cursor: not-allowed;
+}
+
+.time-slot strong {
+  display: block;
+  font-size: 10px;
+}
+
+.time-slot small {
+  display: block;
+  margin-top: 6px;
+  color: var(--green-dark);
+  font-size: 8px;
+}
+
+.time-slot:disabled small {
+  color: #b77970;
+}
+
+.helper-text {
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+/* BOOKING TABLE */
+
+.table-panel {
+  padding: 18px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead th {
+  padding: 11px 9px;
+  border-bottom: 1px solid var(--line);
+  color: #9aa8a8;
+  font-size: 8px;
+}
+
+tbody td {
+  padding: 13px 9px;
+  border-bottom: 1px solid #eff3f1;
+  color: #64777d;
+  font-size: 9px;
+}
+
+tbody td:first-child {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status.available, .status.approved {
+  background: #e5f7ee;
+  color: #17845f;
+}
+
+.status.pending {
+  background: #fff4df;
+  color: #a87620;
+}
+
+.status.rejected {
+  background: #ffefed;
+  color: #bd625c;
+}
+
+.status.occupied {
+  background: #fff0ed;
+  color: #b75f58;
+}
+
+/* ADMIN MANAGEMENT */
+
+.notice {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #f1e3c8;
+  border-radius: 9px;
+  background: #fff9eb;
+  color: #8d713d;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.count-pill, .admin-mode {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: #7b8c8d;
+  font-size: 9px;
+}
+
+.admin-mode {
+  color: var(--green-dark);
+  background: #ecf8f3;
+  font-weight: 800;
+}
+
+.admin-panel {
+  margin-bottom: 14px;
+}
+
+.admin-request {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px solid #eff3f1;
+}
+
+.request-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #eaf7f1;
+  color: var(--green);
+}
+
+.request-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.request-info strong {
+  display: block;
+  font-size: 10px;
+}
+
+.request-info small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.request-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.approve-button, .reject-button, .remove-button {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.approve-button {
+  background: #def6ec;
+  color: #08775f;
+}
+
+.reject-button, .remove-button {
+  background: #fff0f1;
+  color: #ad4e5a;
+}
+
+.add-room-form {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+  align-items: end;
+}
+
+.add-room-form .button {
+  height: 36px;
+}
+
+.managed-room-list {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.managed-room-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid #edf2ef;
+  border-radius: 8px;
+}
+
+.managed-room-item strong {
+  display: block;
+  font-size: 9px;
+}
+
+.managed-room-item small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+/* BOOKING POPUP */
+
+.booking-dialog {
+  width: min(460px, calc(100% - 28px));
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 23px;
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 24px 70px rgba(13,42,35,.28);
+}
+
+.booking-dialog::backdrop {
+  background: rgba(13,35,39,.58);
+  backdrop-filter: blur(3px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialog-heading h2 {
+  margin: 6px 0;
+  font-size: 21px;
+}
+
+.dialog-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f5f2;
+  font-size: 19px;
+}
+
+.dialog-copy {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.booking-dialog form {
+  display: grid;
+  gap: 12px;
+}
+
+.form-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-error {
+  min-height: 12px;
+  color: var(--red);
+  font-size: 9px;
+}
+
+.full-button {
+  width: 100%;
+}
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 200;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--navy);
+  color: white;
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(9px);
+  transition: .2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.site-footer {
+  padding: 24px 0 4px;
+  color: #8e9cb0;
+  text-align: center;
+  font-size: 8px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1120px) {
+  .main-content {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .room-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    transform: translateX(-105%);
+    transition: .25s;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 0 15px 20px;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .date-label {
+    display: none;
+  }
+
+  .auth-shell {
+    grid-template-columns: 1fr;
+    max-width: 430px;
+  }
+
+  .auth-brand-panel {
+    min-height: 220px;
+    padding: 24px;
+  }
+
+  .auth-brand-copy {
+    margin: 25px 0 4px;
+  }
+
+  .auth-brand-copy h1 {
+    font-size: 30px;
+  }
+
+  .auth-features {
+    display: none;
+  }
+
+  .auth-card-wrap {
+    padding: 30px 24px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .room-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .add-room-form {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media (max-width: 460px) {
+  .welcome-row {
+    display: block;
+  }
+
+  .welcome-row > button {
+    margin-top: 14px;
+  }
+
+  .room-grid, .search-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slot-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .form-two {
+    grid-template-columns: 1fr;
+  }
+
+  .managed-room-list {
+    grid-template-columns: 1fr;
+  }
+
+  .request-actions {
+    flex-wrap: wrap;
+  }
+
+  .add-room-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+
+<section class="auth-screen" id="authScreen">
+  <div class="auth-shell">
+
+    <section class="auth-brand-panel">
+
+      <div class="auth-brand">
+        <span class="brand-symbol">C</span>
+        <span>campus<span class="brand-accent">space</span></span>
+      </div>
+
+      <div class="auth-brand-copy">
+        <p class="eyebrow">CAMPUS ROOM AVAILABILITY SYSTEM</p>
+
+        <h1>Make space for<br>
+          <span>what matters.</span>
+        </h1>
+
+        <p>
+          Find classrooms, labs and seminar spaces,
+          request a time slot and follow every booking
+          from one simple campus dashboard.
+        </p>
+
+        <div class="auth-features">
+          <div>✓ Search campus rooms by capacity and type</div>
+          <div>◷ Check availability before sending a request</div>
+          <div>✦ Track accepted and denied requests</div>
+        </div>
+      </div>
+
+      <div class="auth-brand-foot">
+        A smarter way to use campus spaces.
+      </div>
+
+    </section>
+
+    <section class="auth-card-wrap">
+
+      <div class="auth-card">
+
+        <p class="eyebrow" id="authEyebrow">STUDENT ACCESS</p>
+
+        <h2 id="authTitle">Welcome back</h2>
+
+        <p class="auth-subtitle" id="authSubtitle">
+          Sign in with your student username and password to continue.
+        </p>
+
+        <form class="auth-form" id="authForm">
+
+          <label>
+            Username
+            <input
+              id="authUsername"
+              type="text"
+              minlength="3"
+              maxlength="24"
+              pattern="[A-Za-z0-9._-]+"
+              placeholder="e.g. student123"
+              autocomplete="username"
+              required>
+          </label>
+
+          <label>
+            Password
+            <input
+              id="authPassword"
+              type="password"
+              minlength="8"
+              maxlength="72"
+              placeholder="Enter at least 8 characters"
+              autocomplete="current-password"
+              required>
+          </label>
+
+          <button class="button button-primary auth-submit"
+            id="authSubmit" type="submit">
+            Sign in to CampusSpace →
+          </button>
+
+        </form>
+
+        <p class="auth-error" id="authError" role="alert"></p>
+
+        <p class="auth-switch">
+          <span id="authSwitchText">New to CampusSpace?</span>
+          <button id="authToggle" type="button">Create an account</button>
+        </p>
+
+        <p class="auth-footnote">
+          Demo note: Accounts are saved in this browser only.
+          Use Live Server in VS Code. Do not use a real or reused
+          password in this classroom prototype.
+        </p>
+
+      </div>
+
+    </section>
+  </div>
+</section>
+
+
+<!-- MAIN WEBSITE -->
+
+<div class="app-layout" id="appLayout">
+
+  <aside class="sidebar" id="sidebar">
+
+    <a class="brand" href="#">
+      <span class="brand-symbol">C</span>
+      <span>campus<span class="brand-accent">space</span></span>
+    </a>
+
+    <p class="sidebar-caption">CAMPUS WORKSPACE</p>
+
+    <nav class="main-nav">
+
+      <button class="nav-link active" data-view="dashboard">
+        <span class="nav-icon">⌂</span> Overview
+      </button>
+
+      <button class="nav-link" data-view="rooms">
+        <span class="nav-icon">▤</span> Room catalogue
+      </button>
+
+      <button class="nav-link" data-view="timetable">
+        <span class="nav-icon">▦</span> Timetable
+      </button>
+
+      <button class="nav-link" data-view="bookings">
+        <span class="nav-icon">◷</span> Booking history
+      </button>
+
+      <button class="nav-link" data-view="admin">
+        <span class="nav-icon">✓</span> Admin management
+        <span class="nav-badge" id="pendingBadge">0</span>
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="sidebar-tip">
+        <h3>Make room for ideas.</h3>
+        <p>
+          Find a space that helps your next campus activity happen.
+        </p>
+        <button class="tip-link" data-view="rooms">
+          Explore rooms ↗
+        </button>
+      </div>
+
+      <div class="profile-row">
+        <div class="avatar" id="profileAvatar">ST</div>
+
+        <div>
+          <strong id="profileName">Student</strong>
+          <small>Signed-in student</small>
+        </div>
+
+        <button class="logout-button" id="logoutButton">
+          Log out ↗
+        </button>
+      </div>
+
+    </div>
+  </aside>
+
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+
+        <p class="breadcrumb">
+          Workspace / <strong id="breadcrumbCurrent">Overview</strong>
+        </p>
+      </div>
+
+      <div class="topbar-right">
+        <span class="date-label" id="currentDate"></span>
+        <span class="top-user-label" id="topUsername"></span>
+        <span class="top-avatar" id="topAvatar">ST</span>
+      </div>
+
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <section class="view active" id="dashboardView">
+
+      <div class="welcome-row">
+
+        <div>
+          <p class="eyebrow">CAMPUS ROOM AVAILABILITY SYSTEM</p>
+          <h1>Find your <span>space.</span></h1>
+          <p class="page-subtitle">
+            Discover, schedule and reserve campus rooms — all in one place.
+          </p>
+        </div>
+
+        <button class="button button-primary" data-view="rooms">
+          ＋ Find a room
+        </button>
+
+      </div>
+
+
+      <section class="hero-panel">
+
+        <div class="hero-copy">
+
+          <span class="hero-chip">SMART CAMPUS RESOURCE BOOKING</span>
+
+          <h2>Your campus.<br><span>Your space.</span></h2>
+
+          <p>
+            Find available classrooms, labs and seminar halls.
+            Choose a time, send a request and track its approval.
+          </p>
+
+          <div class="hero-actions">
+            <button class="button button-dark" data-view="rooms">
+              Explore campus spaces →
+            </button>
+
+            <button class="button button-ghost" data-view="timetable">
+              View timetable
+            </button>
+          </div>
+
+        </div>
+
+        <svg class="campus-illustration" viewBox="0 0 420 260">
+          <circle cx="230" cy="120" r="112" fill="#d9f3e9"/>
+          <circle cx="230" cy="120" r="87" fill="none"
+            stroke="#a8ddcb" stroke-dasharray="5 8"/>
+
+          <path d="M65 215h290" stroke="#7bbda8" stroke-width="5"/>
+          <path d="M105 112 210 48l105 64v103H105z"
+            fill="#fff" stroke="#c8ded7" stroke-width="4"/>
+
+          <path d="M88 116 210 38l122 78"
+            fill="none" stroke="#0e9d7c" stroke-width="10"/>
+
+          <path d="M125 124h170v91H125z" fill="#eaf7f2"/>
+
+          <g fill="#9ddcc8">
+            <rect x="143" y="140" width="27" height="32" rx="4"/>
+            <rect x="185" y="140" width="27" height="32" rx="4"/>
+            <rect x="227" y="140" width="27" height="32" rx="4"/>
+            <rect x="269" y="140" width="14" height="32" rx="3"/>
+          </g>
+
+          <path d="M190 215v-44h40v44" fill="#0e9d7c"/>
+        </svg>
+
+        <div class="floating-note note-top">
+          ✓ Conflict checks
+        </div>
+
+        <div class="floating-note note-bottom">
+          ↗ Quick approvals
+        </div>
+
+      </section>
+
+
+      <div class="section-heading">
+        <div>
+          <h2>Campus at a glance</h2>
+          <p>Room activity across your campus</p>
+        </div>
+      </div>
+
+
+      <div class="stats-grid">
+
+        <article class="stat-card">
+          <div class="stat-label">
+            Total rooms <span class="stat-icon purple">▤</span>
+          </div>
+          <strong id="totalRooms">0</strong>
+          <small>Listed in the catalogue</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            Available rooms <span class="stat-icon green">✓</span>
+          </div>
+          <strong id="availableRooms">0</strong>
+          <small>At the current time</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            Pending requests <span class="stat-icon amber">◷</span>
+          </div>
+          <strong id="pendingRequests">0</strong>
+          <small>Awaiting admin review</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            My requests <span class="stat-icon blue">▣</span>
+          </div>
+          <strong id="myBookings">0</strong>
+          <small>Across all statuses</small>
+        </article>
+
+      </div>
+
+
+      <div class="dashboard-grid">
+
+        <section class="panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>Popular spaces</h2>
+              <p>A few rooms to get you started</p>
+            </div>
+
+            <button class="tip-link" data-view="rooms">
+              View catalogue →
+            </button>
+          </div>
+
+          <div class="popular-list" id="popularRooms"></div>
+
+        </section>
+
+
+        <section class="panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>How it works</h2>
+              <p>Three simple steps</p>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <b>01</b>
+            <div>
+              <strong>Find a room</strong>
+              <p>Search by type, capacity or building.</p>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <b>02</b>
+            <div>
+              <strong>Choose a time</strong>
+              <p>Check available slots before requesting.</p>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <b>03</b>
+            <div>
+              <strong>Get approval</strong>
+              <p>Track the decision in booking history.</p>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </section>
+
+
+    <!-- ROOM CATALOGUE -->
+
+    <section class="view" id="roomsView">
+
+      <div class="page-heading-row">
+        <div>
+          <p class="eyebrow">DISCOVER CAMPUS SPACES</p>
+          <h1>Room catalogue</h1>
+          <p class="page-subtitle">
+            Search rooms and check availability for your chosen time.
+          </p>
+        </div>
+
+        <span class="count-pill" id="roomCount">0 rooms</span>
+      </div>
+
+
+      <section class="search-panel">
+
+        <div class="search-title">
+          ⌕ Find the right space
+        </div>
+
+        <form id="searchForm" class="search-grid">
+
+          <label>
+            Search room or building
+            <input id="searchText" type="search"
+              placeholder="e.g. Computer Lab">
+          </label>
+
+          <label>
+            Room type
+            <select id="searchType">
+              <option value="all">All types</option>
+              <option>Classroom</option>
+              <option>Laboratory</option>
+              <option>Seminar Hall</option>
+            </select>
+          </label>
+
+          <label>
+            Minimum capacity
+            <select id="searchCapacity">
+              <option value="0">Any capacity</option>
+              <option value="25">25+ people</option>
+              <option value="40">40+ people</option>
+              <option value="60">60+ people</option>
+              <option value="100">100+ people</option>
+            </select>
+          </label>
+
+          <label>
+            Date
+            <input id="searchDate" type="date" required>
+          </label>
+
+          <label>
+            Start time
+            <input id="searchStart" type="time" value="10:00" required>
+          </label>
+
+          <label>
+            End time
+            <input id="searchEnd" type="time" value="11:00" required>
+          </label>
+
+          <button class="button button-primary search-submit" type="submit">
+            Check availability →
+          </button>
+
+          <button class="clear-filter" id="clearSearch" type="button">
+            Clear filters
+          </button>
+
+        </form>
+      </section>
+
+
+      <div class="catalogue-heading">
+        <h2>Campus rooms</h2>
+        <span id="searchSummary">Showing all rooms</span>
+      </div>
+
+      <div class="room-grid" id="roomGrid"></div>
+
+    </section>
+
+
+    <!-- TIMETABLE -->
+
+    <section class="view" id="timetableView">
+
+      <div class="page-heading-row">
+        <div>
+          <p class="eyebrow">PLAN YOUR DAY</p>
+          <h1>Room timetable</h1>
+          <p class="page-subtitle">
+            See booked and available periods for each room.
+          </p>
+        </div>
+      </div>
+
+      <section class="panel timetable-panel">
+
+        <div class="timetable-toolbar">
+
+          <label>
+            Choose room
+            <select id="timetableRoom"></select>
+          </label>
+
+          <label>
+            Choose date
+            <input id="timetableDate" type="date">
+          </label>
+
+          <div class="legend">
+            <span><i class="legend-free"></i> Available</span>
+            <span><i class="legend-busy"></i> Occupied / requested</span>
+          </div>
+
+        </div>
+
+        <div class="timetable-summary" id="timetableSummary"></div>
+
+        <div class="slot-grid" id="slotGrid"></div>
+
+        <p class="helper-text">
+          Pending or approved requests block that period to prevent
+          double bookings.
+        </p>
+
+      </section>
+
+    </section>
+
+
+    <!-- BOOKING HISTORY -->
+
+    <section class="view" id="bookingsView">
+
+      <div class="page-heading-row">
+        <div>
+          <p class="eyebrow">YOUR ACTIVITY</p>
+          <h1>Booking history</h1>
+          <p class="page-subtitle">
+            Keep track of requests, approvals and denied requests.
+          </p>
+        </div>
+
+        <button class="button button-primary" data-view="rooms">
+          ＋ New request
+        </button>
+      </div>
+
+      <section class="panel table-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>All booking requests</h2>
+            <p>Requests stored in this browser</p>
+          </div>
+          <span class="count-pill" id="historyCount">0 records</span>
+        </div>
+
+        <div class="table-scroll">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ROOM</th>
+                <th>DATE & TIME</th>
+                <th>PURPOSE</th>
+                <th>ATTENDEES</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+
+            <tbody id="bookingRows"></tbody>
+
+          </table>
+
+        </div>
+      </section>
+
+    </section>
+
+
+    <!-- ADMIN MANAGEMENT -->
+
+    <section class="view" id="adminView">
+
+      <div class="page-heading-row">
+        <div>
+          <p class="eyebrow">CAMPUS MANAGEMENT</p>
+          <h1>Admin management</h1>
+          <p class="page-subtitle">
+            Review requests and manage the room catalogue.
+          </p>
+        </div>
+
+        <span class="admin-mode">DEMO ADMIN MODE</span>
+      </div>
+
+
+      <div class="notice">
+        <strong>Prototype note:</strong>
+        Admin actions are for academic demonstration.
+        This version does not have a separate protected admin login.
+      </div>
+
+
+      <section class="panel admin-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Booking approvals</h2>
+            <p>Accept or deny pending requests</p>
+          </div>
+
+          <span class="count-pill" id="adminPendingCount">0 pending</span>
+        </div>
+
+        <div id="adminRequests"></div>
+
+      </section>
+
+
+      <section class="panel admin-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Manage rooms</h2>
+            <p>Add or remove rooms from the demo catalogue.</p>
+          </div>
+        </div>
+
+        <form id="addRoomForm" class="add-room-form">
+
+          <label>
+            Room name
+            <input id="newRoomName" type="text"
+              placeholder="e.g. Media Studio" required>
+          </label>
+
+          <label>
+            Room code
+            <input id="newRoomCode" type="text"
+              placeholder="e.g. D-101" required>
+          </label>
+
+          <label>
+            Building
+            <input id="newRoomBuilding" type="text"
+              placeholder="e.g. Creative Block" required>
+          </label>
+
+          <label>
+            Room type
+            <select id="newRoomType">
+              <option>Classroom</option>
+              <option>Laboratory</option>
+              <option>Seminar Hall</option>
+            </select>
+          </label>
+
+          <label>
+            Capacity
+            <input id="newRoomCapacity" type="number"
+              min="1" max="500" value="30" required>
+          </label>
+
+          <button class="button button-primary" type="submit">
+            ＋ Add room
+          </button>
+
+        </form>
+
+        <div class="managed-room-list" id="managedRoomList"></div>
+
+      </section>
+
+    </section>
+
+
+    <footer class="site-footer">
+      CampusSpace • Campus Room Availability System • Academic Project
+    </footer>
+
+  </main>
+
+</div>
+
+
+<!-- BOOKING FORM POPUP -->
+
+<dialog class="booking-dialog" id="bookingDialog">
+
+  <form id="bookingForm">
+
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">NEW BOOKING REQUEST</p>
+        <h2>Request a room</h2>
+      </div>
+
+      <button class="dialog-close" id="closeDialog" type="button">
+        ×
+      </button>
+    </div>
+
+    <p class="dialog-copy">
+      Add the details below. Your request will be sent for admin approval.
+    </p>
+
+    <label>
+      Selected room
+      <input id="bookingRoom" type="text" readonly>
+    </label>
+
+    <div class="form-two">
+
+      <label>
+        Date
+        <input id="bookingDate" type="date" required>
+      </label>
+
+      <label>
+        Attendees
+        <input id="bookingAttendees" type="number"
+          min="1" value="10" required>
+      </label>
+
+    </div>
+
+    <div class="form-two">
+
+      <label>
+        Start time
+        <input id="bookingStart" type="time" value="10:00" required>
+      </label>
+
+      <label>
+        End time
+        <input id="bookingEnd" type="time" value="11:00" required>
+      </label>
+
+    </div>
+
+    <label>
+      Purpose
+      <input id="bookingPurpose" type="text"
+        minlength="4" maxlength="90"
+        placeholder="e.g. Group project discussion" required>
+    </label>
+
+    <p class="form-error" id="bookingError"></p>
+
+    <button class="button button-primary full-button" type="submit">
+      Send booking request →
+    </button>
+
+  </form>
+</dialog>
+
+
+<div class="toast" id="toast"></div>
+
+
+<!-- JAVASCRIPT STARTS HERE -->
+
+<script>
+
+// ----------------------------------
+// 1. BASIC DATA AND VARIABLES
+// ----------------------------------
+
+const STORAGE_KEY = "campusSpaceDemoData_v1";
+const ACCOUNTS_KEY = "campusSpaceStudentAccounts_v1";
+
+const roomsAtStart = [
+  {
+    id: "A-101",
+    name: "Innovation Classroom",
+    building: "Academic Block A",
+    type: "Classroom",
+    capacity: 60,
+    symbol: "▤"
+  },
+  {
+    id: "A-204",
+    name: "Design Studio",
+    building: "Academic Block A",
+    type: "Classroom",
+    capacity: 35,
+    symbol: "▤"
+  },
+  {
+    id: "B-110",
+    name: "Computer Lab 01",
+    building: "Technology Block",
+    type: "Laboratory",
+    capacity: 40,
+    symbol: "⌘"
+  },
+  {
+    id: "B-205",
+    name: "AI & Robotics Lab",
+    building: "Technology Block",
+    type: "Laboratory",
+    capacity: 30,
+    symbol: "⌘"
+  },
+  {
+    id: "C-001",
+    name: "Grand Seminar Hall",
+    building: "Central Building",
+    type: "Seminar Hall",
+    capacity: 180,
+    symbol: "▥"
+  },
+  {
+    id: "C-102",
+    name: "Conference Room",
+    building: "Central Building",
+    type: "Seminar Hall",
+    capacity: 25,
+    symbol: "▥"
+  },
+  {
+    id: "A-305",
+    name: "Lecture Theatre",
+    building: "Academic Block A",
+    type: "Classroom",
+    capacity: 120,
+    symbol: "▤"
+  },
+  {
+    id: "B-302",
+    name: "Electronics Lab",
+    building: "Technology Block",
+    type: "Laboratory",
+    capacity: 45,
+    symbol: "⌘"
+  }
+];
+
+const $ = (selector) => document.querySelector(selector);
+
+let appData = loadData();
+let currentUser = null;
+let selectedRoomId = null;
+let authMode = "login";
+let toastTimer = null;
+
+
+// ----------------------------------
+// 2. DATE FUNCTIONS
+// ----------------------------------
+
+function toLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function todayString() {
+  return toLocalDate(new Date());
+}
+
+
+// ----------------------------------
+// 3. LOCAL STORAGE
+// ----------------------------------
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (
+        Array.isArray(parsed.rooms) &&
+        Array.isArray(parsed.bookings)
+      ) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.log("Could not read saved data:", error);
+  }
+
+  return {
+    rooms: roomsAtStart,
+    bookings: []
+  };
+}
+
+
+function saveData() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(appData)
+    );
+  } catch (error) {
+    showToast("Browser storage is unavailable.");
+  }
+}
+
+
+// ----------------------------------
+// 4. STUDENT ACCOUNT FUNCTIONS
+// ----------------------------------
+
+function loadAccounts() {
+  try {
+    const accounts = JSON.parse(
+      localStorage.getItem(ACCOUNTS_KEY) || "[]"
+    );
+
+    return Array.isArray(accounts) ? accounts : [];
+
+  } catch (error) {
+    return [];
+  }
+}
+
+
+function saveAccounts(accounts) {
+  localStorage.setItem(
+    ACCOUNTS_KEY,
+    JSON.stringify(accounts)
+  );
+}
+
+
+function bytesToBase64(bytes) {
+  let binary = "";
+
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary);
+}
+
+
+function base64ToBytes(value) {
+  return Uint8Array.from(
+    atob(value),
+    (character) => character.charCodeAt(0)
+  );
+}
+
+
+// Password hashing using Web Crypto PBKDF2.
+async function makePasswordHash(password, saltText) {
+
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error(
+      "Open this project using VS Code Live Server."
+    );
+  }
+
+  const keyMaterial = await window.crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  const bits = await window.crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: base64ToBytes(saltText),
+      iterations: 120000,
+      hash: "SHA-256"
+    },
+    keyMaterial,
+    256
+  );
+
+  return bytesToBase64(new Uint8Array(bits));
+}
+
+
+// ----------------------------------
+// 5. LOGIN AND REGISTRATION
+// ----------------------------------
+
+function setAuthMode(mode) {
+
+  authMode = mode;
+
+  const registering = mode === "register";
+
+  $("#authEyebrow").textContent = registering
+    ? "NEW STUDENT ACCOUNT"
+    : "STUDENT ACCESS";
+
+  $("#authTitle").textContent = registering
+    ? "Create your account"
+    : "Welcome back";
+
+  $("#authSubtitle").textContent = registering
+    ? "Choose a username and password. You will use them each time you return."
+    : "Sign in with your student username and password to continue.";
+
+  $("#authSubmit").textContent = registering
+    ? "Create account & continue →"
+    : "Sign in to CampusSpace →";
+
+  $("#authSwitchText").textContent = registering
+    ? "Already have an account?"
+    : "New to CampusSpace?";
+
+  $("#authToggle").textContent = registering
+    ? "Sign in"
+    : "Create an account";
+
+  $("#authPassword").autocomplete = registering
+    ? "new-password"
+    : "current-password";
+
+  $("#authError").textContent = "";
+}
+
+
+function initialsFor(username) {
+
+  const words = username.trim().split(/[._\s-]+/).filter(Boolean);
+
+  if (words.length > 1) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  return username.slice(0, 2).toUpperCase();
+}
+
+
+function enterCampus(username) {
+
+  currentUser = { username };
+
+  $("#authScreen").classList.add("hidden");
+
+  $("#appLayout").classList.add("authenticated");
+
+  const initials = initialsFor(username);
+
+  $("#profileAvatar").textContent = initials;
+  $("#topAvatar").textContent = initials;
+
+  $("#profileName").textContent = username;
+  $("#topUsername").textContent = username;
+
+  refreshAllViews();
+}
+
+
+function leaveCampus() {
+
+  currentUser = null;
+
+  $("#appLayout").classList.remove("authenticated");
+
+  $("#authScreen").classList.remove("hidden");
+
+  $("#authForm").reset();
+
+  setAuthMode("login");
+
+  $("#authUsername").focus();
+}
+
+
+$("#authToggle").addEventListener("click", () => {
+
+  setAuthMode(
+    authMode === "login" ? "register" : "login"
+  );
+
+});
+
+
+$("#authForm").addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const usernameInput = $("#authUsername").value.trim();
+
+  const usernameKey = usernameInput.toLowerCase();
+
+  const password = $("#authPassword").value;
+
+  const error = $("#authError");
+
+  const submit = $("#authSubmit");
+
+  error.textContent = "";
+
+  if (!/^[A-Za-z0-9._-]{3,24}$/.test(usernameInput)) {
+    error.textContent =
+      "Username must be 3–24 characters. Use letters, numbers, dots, underscores or hyphens.";
+    return;
+  }
+
+  if (password.length < 8 || password.length > 72) {
+    error.textContent =
+      "Password must contain 8–72 characters.";
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = "Please wait…";
+
+  try {
+
+    const accounts = loadAccounts();
+
+    const existing = accounts.find(
+      (account) =>
+        account.username.toLowerCase() === usernameKey
+    );
+
+
+    // CREATE ACCOUNT
+
+    if (authMode === "register") {
+
+      if (existing) {
+        error.textContent =
+          "This username already exists. Please sign in instead.";
+        return;
+      }
+
+      const salt = bytesToBase64(
+        window.crypto.getRandomValues(new Uint8Array(16))
+      );
+
+      const passwordHash = await makePasswordHash(
+        password,
+        salt
+      );
+
+      const account = {
+        username: usernameInput,
+        salt: salt,
+        passwordHash: passwordHash,
+        createdAt: new Date().toISOString()
+      };
+
+      accounts.push(account);
+
+      saveAccounts(accounts);
+
+      enterCampus(account.username);
+
+      showToast("Student account created successfully.");
+
+    }
+
+
+    // LOGIN ACCOUNT
+
+    else {
+
+      if (!existing) {
+        error.textContent =
+          "Account not found. Check the username or create a new account.";
+        return;
+      }
+
+      const passwordHash = await makePasswordHash(
+        password,
+        existing.salt
+      );
+
+      if (passwordHash !== existing.passwordHash) {
+        error.textContent =
+          "Incorrect password. Please try again.";
+        return;
+      }
+
+      enterCampus(existing.username);
+
+      showToast("Welcome back to CampusSpace.");
+
+    }
+
+  } catch (authError) {
+
+    console.error(authError);
+
+    error.textContent =
+      authError.message || "Unable to complete sign-in.";
+
+  } finally {
+
+    submit.disabled = false;
+
+    submit.textContent = authMode === "register"
+      ? "Create account & continue →"
+      : "Sign in to CampusSpace →";
+
+  }
+
+});
+
+
+$("#logoutButton").addEventListener("click", leaveCampus);
+
+
+// ----------------------------------
+// 6. CURRENT USER BOOKING FILTER
+// ----------------------------------
+
+function getCurrentUserBookings() {
+
+  return appData.bookings.filter((booking) =>
+    !booking.username ||
+    booking.username.toLowerCase() ===
+    currentUser?.username.toLowerCase()
+  );
+
+}
+
+
+// ----------------------------------
+// 7. GENERAL HELPER FUNCTIONS
+// ----------------------------------
+
+function getRoom(roomId) {
+
+  return appData.rooms.find(
+    (room) => room.id === roomId
+  );
+
+}
+
+
+function showToast(message) {
+
+  const toast = $("#toast");
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  window.clearTimeout(toastTimer);
+
+  toastTimer = window.setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2700);
+
+}
+
+
+function createStatus(status) {
+
+  const badge = document.createElement("span");
+
+  badge.className = `status ${status}`;
+
+  const labels = {
+    available: "Available",
+    pending: "Pending",
+    approved: "Accepted",
+    rejected: "Denied",
+    occupied: "Occupied"
+  };
+
+  badge.textContent = labels[status] || status;
+
+  return badge;
+
+}
+
+
+function createEmpty(message) {
+
+  const empty = document.createElement("div");
+
+  empty.className = "empty-state";
+
+  empty.textContent = message;
+
+  return empty;
+
+}
+
+
+function formatTime(time) {
+
+  const [hourText, minute] = time.split(":");
+
+  const hour = Number(hourText);
+
+  const period = hour >= 12 ? "PM" : "AM";
+
+  const displayHour = hour % 12 || 12;
+
+  return `${displayHour}:${minute} ${period}`;
+
+}
+
+
+function formatRange(startTime, endTime) {
+
+  return `${formatTime(startTime)} – ${formatTime(endTime)}`;
+
+}
+
+
+function isValidTimeRange(startTime, endTime) {
+
+  return Boolean(
+    startTime && endTime && startTime < endTime
+  );
+
+}
+
+
+// ----------------------------------
+// 8. BOOKING CONFLICT CHECKING
+// ----------------------------------
+
+function blocksAvailability(booking) {
+
+  return (
+    booking.status === "pending" ||
+    booking.status === "approved"
+  );
+
+}
+
+
+function timesOverlap(
+  startA,
+  endA,
+  startB,
+  endB
+) {
+
+  return startA < endB && endA > startB;
+
+}
+
+
+function hasConflict(
+  roomId,
+  date,
+  startTime,
+  endTime,
+  excludedBookingId = null
+) {
+
+  return appData.bookings.some((booking) => {
+
+    const sameBooking =
+      excludedBookingId !== null &&
+      booking.id === excludedBookingId;
+
+    return (
+      !sameBooking &&
+      booking.roomId === roomId &&
+      booking.date === date &&
+      blocksAvailability(booking) &&
+      timesOverlap(
+        startTime,
+        endTime,
+        booking.startTime,
+        booking.endTime
+      )
+    );
+
+  });
+
+}
+
+
+// ----------------------------------
+// 9. NAVIGATION
+// ----------------------------------
+
+const viewNames = {
+  dashboard: "Overview",
+  rooms: "Room catalogue",
+  timetable: "Timetable",
+  bookings: "Booking history",
+  admin: "Admin management"
+};
+
+
+function showView(viewName) {
+
+  document.querySelectorAll(".view").forEach((view) => {
+    view.classList.remove("active");
+  });
+
+  const view = document.getElementById(
+    `${viewName}View`
+  );
+
+  if (view) {
+    view.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav-link").forEach((button) => {
+
+    button.classList.toggle(
+      "active",
+      button.dataset.view === viewName
+    );
+
+  });
+
+  $("#breadcrumbCurrent").textContent =
+    viewNames[viewName] || "Overview";
+
+  $("#sidebar").classList.remove("open");
+
+  if (viewName === "rooms") renderRooms();
+
+  if (viewName === "timetable") renderTimetable();
+
+  if (viewName === "bookings") renderBookings();
+
+  if (viewName === "admin") renderAdmin();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+document.querySelectorAll("[data-view]").forEach((button) => {
+
+  button.addEventListener("click", () => {
+    showView(button.dataset.view);
+  });
+
+});
+
+
+$("#menuToggle").addEventListener("click", () => {
+
+  $("#sidebar").classList.toggle("open");
+
+});
+
+
+// ----------------------------------
+// 10. ROOM SEARCH AND FILTER
+// ----------------------------------
+
+function getFilteredRooms() {
+
+  const search = $("#searchText").value.trim().toLowerCase();
+
+  const type = $("#searchType").value;
+
+  const minCapacity = Number($("#searchCapacity").value);
+
+  const date = $("#searchDate").value;
+
+  const startTime = $("#searchStart").value;
+
+  const endTime = $("#searchEnd").value;
+
+  const filterByAvailability = Boolean(
+    date && isValidTimeRange(startTime, endTime)
+  );
+
+
+  return appData.rooms.filter((room) => {
+
+    const searchable =
+      `${room.name} ${room.id} ${room.building}`.toLowerCase();
+
+    const matchesText = searchable.includes(search);
+
+    const matchesType =
+      type === "all" || room.type === type;
+
+    const matchesCapacity =
+      room.capacity >= minCapacity;
+
+    const hasNoTimeConflict =
+      !filterByAvailability ||
+      !hasConflict(
+        room.id,
+        date,
+        startTime,
+        endTime
+      );
+
+    return (
+      matchesText &&
+      matchesType &&
+      matchesCapacity &&
+      hasNoTimeConflict
+    );
+
+  });
+
+}
+
+
+// ----------------------------------
+// 11. DISPLAY ROOM CARDS
+// ----------------------------------
+
+function renderRooms() {
+
+  const grid = $("#roomGrid");
+
+  grid.replaceChildren();
+
+  const filteredRooms = getFilteredRooms();
+
+  $("#roomCount").textContent =
+    `${filteredRooms.length} rooms`;
+
+  const date = $("#searchDate").value;
+
+  const start = $("#searchStart").value;
+
+  const end = $("#searchEnd").value;
+
+  $("#searchSummary").textContent =
+    date && isValidTimeRange(start, end)
+      ? `Available ${date} · ${formatRange(start, end)}`
+      : "Showing all rooms";
+
+
+  filteredRooms.forEach((room) => {
+
+    const card = document.createElement("article");
+
+    card.className = "room-card";
+
+
+    const top = document.createElement("div");
+
+    top.className = "room-card-top";
+
+    if (room.type === "Laboratory") {
+      top.classList.add("lab");
+    }
+
+    if (room.type === "Seminar Hall") {
+      top.classList.add("hall");
+    }
+
+    top.textContent = room.symbol;
+
+
+    const body = document.createElement("div");
+
+    body.className = "room-card-body";
+
+
+    const title = document.createElement("h3");
+
+    title.textContent = room.name;
+
+
+    const location = document.createElement("p");
+
+    location.className = "room-location";
+
+    location.textContent =
+      `${room.id} · ${room.building}`;
+
+
+    const facts = document.createElement("div");
+
+    facts.className = "room-facts";
+
+    facts.textContent =
+      `${room.type} · ${room.capacity} seats`;
+
+
+    const footer = document.createElement("div");
+
+    footer.className = "room-card-footer";
+
+
+    const hint = document.createElement("small");
+
+    hint.textContent = "Availability checked";
+
+
+    const bookButton = document.createElement("button");
+
+    bookButton.type = "button";
+
+    bookButton.className = "mini-button";
+
+    bookButton.textContent = "Request room";
+
+    bookButton.addEventListener("click", () => {
+      openBooking(room.id);
+    });
+
+
+    footer.append(hint, bookButton);
+
+    body.append(title, location, facts, footer);
+
+    card.append(top, body);
+
+    grid.append(card);
+
+  });
+
+
+  if (filteredRooms.length === 0) {
+
+    grid.append(
+      createEmpty(
+        "No rooms match your filters or that time is already booked."
+      )
+    );
+
+  }
+
+}
+
+
+$("#searchForm").addEventListener("submit", (event) => {
+
+  event.preventDefault();
+
+  if (
+    !isValidTimeRange(
+      $("#searchStart").value,
+      $("#searchEnd").value
+    )
+  ) {
+    showToast("End time must be later than start time.");
+    return;
+  }
+
+  renderRooms();
+
+});
+
+
+["searchText", "searchType", "searchCapacity"].forEach((id) => {
+
+  $("#" + id).addEventListener(
+    id === "searchText" ? "input" : "change",
+    renderRooms
+  );
+
+});
+
+
+$("#clearSearch").addEventListener("click", () => {
+
+  $("#searchText").value = "";
+
+  $("#searchType").value = "all";
+
+  $("#searchCapacity").value = "0";
+
+  $("#searchDate").value = todayString();
+
+  $("#searchStart").value = "10:00";
+
+  $("#searchEnd").value = "11:00";
+
+  renderRooms();
+
+});
+
+
+// ----------------------------------
+// 12. BOOKING REQUEST FORM
+// ----------------------------------
+
+function openBooking(
+  roomId,
+  chosenDate = todayString(),
+  chosenStart = "10:00",
+  chosenEnd = "11:00"
+) {
+
+  const room = getRoom(roomId);
+
+  if (!room) {
+    showToast("This room is no longer in the catalogue.");
+    return;
+  }
+
+  selectedRoomId = roomId;
+
+  $("#bookingRoom").value =
+    `${room.id} · ${room.name}`;
+
+  $("#bookingDate").min = todayString();
+
+  $("#bookingDate").value = chosenDate;
+
+  $("#bookingStart").value = chosenStart;
+
+  $("#bookingEnd").value = chosenEnd;
+
+  $("#bookingAttendees").max = room.capacity;
+
+  $("#bookingAttendees").value =
+    Math.min(10, room.capacity);
+
+  $("#bookingError").textContent = "";
+
+  $("#bookingDialog").showModal();
+
+}
+
+
+$("#closeDialog").addEventListener("click", () => {
+
+  $("#bookingDialog").close();
+
+});
+
+
+// ----------------------------------
+// 13. SUBMIT BOOKING REQUEST
+// ----------------------------------
+
+$("#bookingForm").addEventListener("submit", (event) => {
+
+  event.preventDefault();
+
+  const room = getRoom(selectedRoomId);
+
+  const date = $("#bookingDate").value;
+
+  const startTime = $("#bookingStart").value;
+
+  const endTime = $("#bookingEnd").value;
+
+  const attendees = Number(
+    $("#bookingAttendees").value
+  );
+
+  const purpose = $("#bookingPurpose").value.trim();
+
+
+  if (!room) {
+    $("#bookingError").textContent =
+      "Please select a valid room.";
+    return;
+  }
+
+  if (!date || date < todayString()) {
+    $("#bookingError").textContent =
+      "Choose today or a future date.";
+    return;
+  }
+
+  if (!isValidTimeRange(startTime, endTime)) {
+    $("#bookingError").textContent =
+      "End time must be later than start time.";
+    return;
+  }
+
+  if (
+    !Number.isInteger(attendees) ||
+    attendees < 1 ||
+    attendees > room.capacity
+  ) {
+    $("#bookingError").textContent =
+      `Attendees must be between 1 and ${room.capacity}.`;
+    return;
+  }
+
+  if (purpose.length < 4) {
+    $("#bookingError").textContent =
+      "Please enter a purpose with at least 4 characters.";
+    return;
+  }
+
+  if (hasConflict(room.id, date, startTime, endTime)) {
+    $("#bookingError").textContent =
+      "Conflict detected: this room already has a pending or accepted booking during that time.";
+    return;
+  }
+
+
+  const booking = {
+
+    id: Date.now(),
+
+    roomId: room.id,
+
+    date: date,
+
+    startTime: startTime,
+
+    endTime: endTime,
+
+    purpose: purpose,
+
+    attendees: attendees,
+
+    username: currentUser.username,
+
+    status: "pending",
+
+    createdAt: new Date().toISOString()
+
+  };
+
+
+  appData.bookings.unshift(booking);
+
+  saveData();
+
+  $("#bookingDialog").close();
+
+  $("#bookingForm").reset();
+
+  refreshDashboard();
+
+  renderRooms();
+
+  renderTimetable();
+
+  showToast(
+    "Booking request submitted. Waiting for admin approval."
+  );
+
+});
+
+
+// ----------------------------------
+// 14. TIMETABLE
+// ----------------------------------
+
+function renderTimetable() {
+
+  const roomSelect = $("#timetableRoom");
+
+  const previousRoom = roomSelect.value;
+
+  roomSelect.replaceChildren();
+
+
+  appData.rooms.forEach((room) => {
+
+    const option = document.createElement("option");
+
+    option.value = room.id;
+
+    option.textContent =
+      `${room.id} · ${room.name}`;
+
+    roomSelect.append(option);
+
+  });
+
+
+  if (
+    appData.rooms.some(
+      (room) => room.id === previousRoom
+    )
+  ) {
+    roomSelect.value = previousRoom;
+  }
+
+  if (!roomSelect.value && appData.rooms[0]) {
+    roomSelect.value = appData.rooms[0].id;
+  }
+
+
+  const roomId = roomSelect.value;
+
+  const date =
+    $("#timetableDate").value || todayString();
+
+  const room = getRoom(roomId);
+
+  const grid = $("#slotGrid");
+
+  grid.replaceChildren();
+
+
+  if (!room) {
+
+    grid.append(
+      createEmpty("Add a room to see its timetable.")
+    );
+
+    $("#timetableSummary").textContent =
+      "No room selected";
+
+    return;
+
+  }
+
+
+  $("#timetableSummary").textContent =
+    `${room.name} · ${room.building} · ${date}`;
+
+
+  // Eight one-hour slots from 9 AM to 5 PM.
+
+  const periods = Array.from(
+    { length: 8 },
+    (_, index) => {
+
+      const startHour = 9 + index;
+
+      const endHour = startHour + 1;
+
+      return {
+        start: `${String(startHour).padStart(2, "0")}:00`,
+        end: `${String(endHour).padStart(2, "0")}:00`
+      };
+
+    }
+  );
+
+
+  periods.forEach((period) => {
+
+    const busy = hasConflict(
+      roomId,
+      date,
+      period.start,
+      period.end
+    );
+
+    const slot = document.createElement("button");
+
+    slot.type = "button";
+
+    slot.className = "time-slot";
+
+    slot.disabled = busy;
+
+
+    const title = document.createElement("strong");
+
+    title.textContent = formatRange(
+      period.start,
+      period.end
+    );
+
+
+    const state = document.createElement("small");
+
+    state.textContent = busy
+      ? "Occupied / requested"
+      : "Available · request";
+
+
+    slot.append(title, state);
+
+
+    if (!busy) {
+
+      slot.addEventListener("click", () => {
+
+        openBooking(
+          roomId,
+          date,
+          period.start,
+          period.end
+        );
+
+      });
+
+    }
+
+    grid.append(slot);
+
+  });
+
+}
+
+
+$("#timetableRoom").addEventListener(
+  "change",
+  renderTimetable
+);
+
+$("#timetableDate").addEventListener(
+  "change",
+  renderTimetable
+);
+
+
+// ----------------------------------
+// 15. BOOKING HISTORY
+// ----------------------------------
+
+function renderBookings() {
+
+  const body = $("#bookingRows");
+
+  body.replaceChildren();
+
+  const myBookings = getCurrentUserBookings();
+
+  $("#historyCount").textContent =
+    `${myBookings.length} records`;
+
+
+  if (myBookings.length === 0) {
+
+    const row = document.createElement("tr");
+
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+
+    cell.textContent =
+      "No booking requests yet. Submit your first request from Room catalogue.";
+
+    row.append(cell);
+
+    body.append(row);
+
+    return;
+
+  }
+
+
+  const sorted = [...myBookings].sort(
+    (a, b) => b.id - a.id
+  );
+
+
+  sorted.forEach((booking) => {
+
+    const room = getRoom(booking.roomId);
+
+    const row = document.createElement("tr");
+
+
+    const values = [
+
+      room
+        ? `${room.id} · ${room.name}`
+        : booking.roomId,
+
+      `${booking.date} · ${formatRange(
+        booking.startTime,
+        booking.endTime
+      )}`,
+
+      booking.purpose,
+
+      String(booking.attendees)
+
+    ];
+
+
+    values.forEach((value) => {
+
+      const cell = document.createElement("td");
+
+      cell.textContent = value;
+
+      row.append(cell);
+
+    });
+
+
+    const statusCell = document.createElement("td");
+
+    statusCell.append(
+      createStatus(booking.status)
+    );
+
+    row.append(statusCell);
+
+    body.append(row);
+
+  });
+
+}
+
+
+// ----------------------------------
+// 16. ADMIN APPROVAL PANEL
+// ----------------------------------
+
+function renderAdmin() {
+
+  const pending = appData.bookings.filter(
+    (booking) => booking.status === "pending"
+  );
+
+  $("#adminPendingCount").textContent =
+    `${pending.length} pending`;
+
+  const requests = $("#adminRequests");
+
+  requests.replaceChildren();
+
+
+  if (pending.length === 0) {
+
+    requests.append(
+      createEmpty("No pending requests. New student requests will appear here.")
+    );
+
+  } else {
+
+    pending.forEach((booking) => {
+
+      const room = getRoom(booking.roomId);
+
+      const item = document.createElement("article");
+
+      item.className = "admin-request";
+
+
+      const mark = document.createElement("div");
+
+      mark.className = "request-mark";
+
+      mark.textContent = "▤";
+
+
+      const info = document.createElement("div");
+
+      info.className = "request-info";
+
+
+      const title = document.createElement("strong");
+
+      title.textContent = room
+        ? `${room.id} · ${room.name}`
+        : booking.roomId;
+
+
+      const detail = document.createElement("small");
+
+      detail.textContent =
+        `${booking.date} · ${formatRange(
+          booking.startTime,
+          booking.endTime
+        )} · ${booking.purpose} · ${booking.attendees} attendees · Requested by ${booking.username}`;
+
+
+      info.append(title, detail);
+
+
+      const actions = document.createElement("div");
+
+      actions.className = "request-actions";
+
+
+      // ACCEPT BUTTON
+
+      const approve = document.createElement("button");
+
+      approve.type = "button";
+
+      approve.className = "approve-button";
+
+      approve.textContent = "Accept";
+
+      approve.addEventListener("click", () => {
+        changeBookingStatus(booking.id, "approved");
+      });
+
+
+      // DENY BUTTON
+
+      const reject = document.createElement("button");
+
+      reject.type = "button";
+
+      reject.className = "reject-button";
+
+      reject.textContent = "Deny";
+
+      reject.addEventListener("click", () => {
+        changeBookingStatus(booking.id, "rejected");
+      });
+
+
+      actions.append(approve, reject);
+
+      item.append(mark, info, actions);
+
+      requests.append(item);
+
+    });
+
+  }
+
+
+  renderManagedRooms();
+
+}
+
+
+// ----------------------------------
+// 17. ACCEPT OR DENY REQUEST
+// ----------------------------------
+
+function changeBookingStatus(bookingId, newStatus) {
+
+  const booking = appData.bookings.find(
+    (item) => item.id === bookingId
+  );
+
+  if (!booking || booking.status !== "pending") {
+    return;
+  }
+
+
+  if (
+    newStatus === "approved" &&
+    hasConflict(
+      booking.roomId,
+      booking.date,
+      booking.startTime,
+      booking.endTime,
+      booking.id
+    )
+  ) {
+
+    showToast(
+      "Cannot accept: another pending or approved request overlaps this time."
+    );
+
+    return;
+
+  }
+
+
+  booking.status = newStatus;
+
+  saveData();
+
+  refreshDashboard();
+
+  renderAdmin();
+
+  renderBookings();
+
+  renderRooms();
+
+  renderTimetable();
+
+
+  showToast(
+    newStatus === "approved"
+      ? "Booking request accepted."
+      : "Booking request denied."
+  );
+
+}
+
+
+// ----------------------------------
+// 18. ADD AND REMOVE ROOMS
+// ----------------------------------
+
+function renderManagedRooms() {
+
+  const list = $("#managedRoomList");
+
+  list.replaceChildren();
+
+
+  appData.rooms.forEach((room) => {
+
+    const item = document.createElement("div");
+
+    item.className = "managed-room-item";
+
+
+    const info = document.createElement("div");
+
+
+    const title = document.createElement("strong");
+
+    title.textContent =
+      `${room.id} · ${room.name}`;
+
+
+    const meta = document.createElement("small");
+
+    meta.textContent =
+      `${room.building} · ${room.type} · ${room.capacity} seats`;
+
+
+    info.append(title, meta);
+
+
+    const remove = document.createElement("button");
+
+    remove.type = "button";
+
+    remove.className = "remove-button";
+
+    remove.textContent = "Remove";
+
+    remove.addEventListener("click", () => {
+      removeRoom(room.id);
+    });
+
+
+    item.append(info, remove);
+
+    list.append(item);
+
+  });
+
+}
+
+
+function removeRoom(roomId) {
+
+  const hasActiveBooking = appData.bookings.some(
+    (booking) =>
+      booking.roomId === roomId &&
+      blocksAvailability(booking)
+  );
+
+
+  if (hasActiveBooking) {
+
+    showToast(
+      "This room has a pending or accepted booking and cannot be removed yet."
+    );
+
+    return;
+
+  }
+
+
+  appData.rooms = appData.rooms.filter(
+    (room) => room.id !== roomId
+  );
+
+  saveData();
+
+  refreshAllViews();
+
+  showToast("Room removed from the catalogue.");
+
+}
+
+
+// ADD NEW ROOM FORM
+
+$("#addRoomForm").addEventListener("submit", (event) => {
+
+  event.preventDefault();
+
+
+  const room = {
+
+    name: $("#newRoomName").value.trim(),
+
+    id: $("#newRoomCode").value.trim().toUpperCase(),
+
+    building: $("#newRoomBuilding").value.trim(),
+
+    type: $("#newRoomType").value,
+
+    capacity: Number($("#newRoomCapacity").value),
+
+    symbol:
+      $("#newRoomType").value === "Laboratory"
+        ? "⌘"
+        : (
+            $("#newRoomType").value === "Seminar Hall"
+              ? "▥"
+              : "▤"
+          )
+
+  };
+
+
+  const codeExists = appData.rooms.some(
+    (existing) =>
+      existing.id.toLowerCase() === room.id.toLowerCase()
+  );
+
+
+  if (codeExists) {
+
+    showToast("That room code already exists.");
+
+    return;
+
+  }
+
+
+  if (
+    !Number.isInteger(room.capacity) ||
+    room.capacity < 1 ||
+    room.capacity > 500
+  ) {
+
+    showToast("Room capacity must be between 1 and 500.");
+
+    return;
+
+  }
+
+
+  appData.rooms.push(room);
+
+  saveData();
+
+  $("#addRoomForm").reset();
+
+  $("#newRoomCapacity").value = 30;
+
+  refreshAllViews();
+
+  showToast("New room added to the catalogue.");
+
+});
+
+
+// ----------------------------------
+// 19. DASHBOARD COUNTS
+// ----------------------------------
+
+function roomIsFreeNow(room) {
+
+  const now = new Date();
+
+  const date = todayString();
+
+  const hour = String(now.getHours()).padStart(2, "0");
+
+  const minute = String(now.getMinutes()).padStart(2, "0");
+
+  const currentTime = `${hour}:${minute}`;
+
+  return !hasConflict(
+    room.id,
+    date,
+    currentTime,
+    "23:59"
+  );
+
+}
+
+
+function refreshDashboard() {
+
+  $("#totalRooms").textContent =
+    String(appData.rooms.length).padStart(2, "0");
+
+
+  $("#availableRooms").textContent =
+    String(
+      appData.rooms.filter(roomIsFreeNow).length
+    ).padStart(2, "0");
+
+
+  $("#pendingRequests").textContent =
+    String(
+      appData.bookings.filter(
+        (booking) => booking.status === "pending"
+      ).length
+    ).padStart(2, "0");
+
+
+  $("#myBookings").textContent =
+    String(getCurrentUserBookings().length).padStart(2, "0");
+
+
+  const pendingCount = appData.bookings.filter(
+    (booking) => booking.status === "pending"
+  ).length;
+
+
+  $("#pendingBadge").textContent =
+    String(pendingCount);
+
+
+  const popular = $("#popularRooms");
+
+  popular.replaceChildren();
+
+
+  appData.rooms.slice(0, 3).forEach((room) => {
+
+    const item = document.createElement("div");
+
+    item.className = "popular-item";
+
+
+    const symbol = document.createElement("div");
+
+    symbol.className = "room-symbol";
+
+    symbol.textContent = room.symbol;
+
+
+    const copy = document.createElement("div");
+
+    copy.className = "popular-copy";
+
+
+    const title = document.createElement("strong");
+
+    title.textContent = room.name;
+
+
+    const sub = document.createElement("small");
+
+    sub.textContent =
+      `${room.id} · ${room.capacity} seats`;
+
+
+    copy.append(title, sub);
+
+
+    const status = createStatus(
+      roomIsFreeNow(room) ? "available" : "occupied"
+    );
+
+
+    item.append(symbol, copy, status);
+
+    popular.append(item);
+
+  });
+
+}
+
+
+// ----------------------------------
+// 20. REFRESH ALL PAGES
+// ----------------------------------
+
+function refreshAllViews() {
+
+  refreshDashboard();
+
+  renderRooms();
+
+  renderTimetable();
+
+  renderBookings();
+
+  renderAdmin();
+
+}
+
+
+// ----------------------------------
+// 21. INITIALIZATION
+// ----------------------------------
+
+const today = new Date();
+
+$("#currentDate").textContent =
+  today.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+
+$("#searchDate").min = todayString();
+
+$("#searchDate").value = todayString();
+
+
+$("#timetableDate").min = todayString();
+
+$("#timetableDate").value = todayString();
+
+
+setAuthMode("login");
+
+$("#appLayout").classList.remove("authenticated");
+
+$("#authScreen").classList.remove("hidden");
+
+</script>
+
+</body>
+</html>
